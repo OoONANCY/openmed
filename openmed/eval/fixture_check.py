@@ -35,4 +35,34 @@ def check_fixture_rows(rows):
             )
         seen_ids.add(fixture_id)
 
+        if not isinstance(text, str):
+            continue  # no text, so there is nothing to compare spans with
+
+        spans = row.get("gold_spans") or row.get("entities") or []
+        for span_index, span in enumerate(spans):
+            start = span["start"]
+            end = span["end"]
+
+            # Check 3: is the span empty or backwards?
+            if end <= start:
+                findings.append(
+                    {
+                        "row": row_number,
+                        "fixture_id": fixture_id,
+                        "span_index": span_index,
+                        "code": "span_empty_or_inverted",
+                    }
+                )
+
+            # Check 4: does the span go outside the text?
+            if start < 0 or end > len(text):
+                findings.append(
+                    {
+                        "row": row_number,
+                        "fixture_id": fixture_id,
+                        "span_index": span_index,
+                        "code": "span_out_of_bounds",
+                    }
+                )
+
     return findings
